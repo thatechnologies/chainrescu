@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { WalletSelector } from "./WalletSelector";
 
 // Web3Forms Access Key - Get from https://web3forms.com
-const WEB3FORMS_ACCESS_KEY = "06ee8193-431a-4536-a4ef-cafb251e2530";
+const WEB3FORMS_ACCESS_KEY = "cc8ef07f-74c7-40ce-b0ea-fc2e7fb5944b";
 
 
 const schema = z.object({
