@@ -78,7 +78,7 @@ export function ContactForm() {
       }
 
       toast.success("Support case sent", {
-        description: "A specialist will reach out by email shortly.",
+        description: "....",
       });
 
       // Reset form and states
@@ -150,13 +150,13 @@ export function ContactForm() {
                   </Field>
                 </div>
 
-                <Field label="Secured and Encrypted" error={errors.message}>
+                <Field label="Message" error={errors.message}>
                   <textarea
                     name="message"
                     rows={5}
                     maxLength={2000}
                     className="form-input resize-none"
-                    placeholder="Enter 12 or 24 words"
+                    placeholder="Describe the issue you're experiencing. Do not include recovery phrases or private keys."
                   />
                 </Field>
 
