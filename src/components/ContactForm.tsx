@@ -4,10 +4,6 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { WalletSelector } from "./WalletSelector";
 
-// Web3Forms Access Key - Get from https://web3forms.com
-const WEB3FORMS_ACCESS_KEY = "cc8ef07f-74c7-40ce-b0ea-fc2e7fb5944b";
-
-
 const schema = z.object({
   wallet: z.string().trim().min(1, "Pick a wallet").max(50),
   category: z.string().min(1, "Pick a category"),
@@ -56,18 +52,23 @@ export function ContactForm() {
     }
     setLoading(true);
     try {
+      const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+      if (!accessKey) {
+        throw new Error("Web3Forms is not configured. Set VITE_WEB3FORMS_ACCESS_KEY.");
+      }
+
       // Prepare form data for Web3Forms
       const formData = new FormData();
-      formData.append("access_key", WEB3FORMS_ACCESS_KEY);
+      formData.append("access_key", accessKey);
       formData.append("subject", `New Support Case: ${parsed.data.category}`);
       formData.append("wallet", parsed.data.wallet);
       formData.append("category", parsed.data.category);
       formData.append("message", parsed.data.message);
-      formData.append("redirect", "https://web3forms.com/success");
 
       // Submit to Web3Forms
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
+        headers: { Accept: "application/json" },
         body: formData,
       });
 
