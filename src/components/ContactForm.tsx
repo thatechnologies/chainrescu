@@ -79,7 +79,7 @@ export function ContactForm() {
       }
 
       toast.success("Support case sent", {
-        description: "....",
+        description: `Web3Forms replied: "${result.message}" (HTTP ${response.status}). If this is missing from your inbox, the block is on the delivery side, not the form.`,
       });
 
       // Reset form and states
