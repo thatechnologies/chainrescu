@@ -52,34 +52,32 @@ export function ContactForm() {
     }
     setLoading(true);
     try {
-      const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
-      if (!accessKey) {
-        throw new Error("Web3Forms is not configured. Set VITE_WEB3FORMS_ACCESS_KEY.");
-      }
-
-      // Prepare form data for Web3Forms
-      const formData = new FormData();
-      formData.append("access_key", accessKey);
-      formData.append("subject", `New Support Case: ${parsed.data.category}`);
-      formData.append("wallet", parsed.data.wallet);
-      formData.append("category", parsed.data.category);
-      formData.append("message", parsed.data.message);
-
-      // Submit to Web3Forms
-      const response = await fetch("https://api.web3forms.com/submit", {
+      // Sent to our own serverless function, which relays it to Resend.
+      // The Resend API key never touches the browser.
+      const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { Accept: "application/json" },
-        body: formData,
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          wallet: parsed.data.wallet,
+          category: parsed.data.category,
+          message: parsed.data.message,
+        }),
       });
 
-      const result = await response.json();
+      const result = (await response.json().catch(() => null)) as {
+        success?: boolean;
+        message?: string;
+        id?: string;
+      } | null;
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to submit form");
+      if (!response.ok || !result?.success) {
+        throw new Error(result?.message || "Failed to submit form");
       }
 
       toast.success("Support case sent", {
-        description: `Web3Forms replied: "${result.message}" (HTTP ${response.status}). If this is missing from your inbox, the block is on the delivery side, not the form.`,
+        description: result.id
+          ? `Delivered to the team (ref ${result.id}).`
+          : "Delivered to the team.",
       });
 
       // Reset form and states
