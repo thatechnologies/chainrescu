@@ -52,12 +52,16 @@ export function ContactForm() {
     }
     setLoading(true);
     try {
-      // Sent to our own serverless function, which relays it to Resend.
-      // The Resend API key never touches the browser.
-      const response = await fetch("/api/contact", {
+      const email = import.meta.env.VITE_FORMSUBMIT_EMAIL?.trim();
+      if (!email) {
+        throw new Error("FormSubmit is not configured. Set VITE_FORMSUBMIT_EMAIL.");
+      }
+
+      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
+          _subject: `New Support Case: ${parsed.data.category}`,
           wallet: parsed.data.wallet,
           category: parsed.data.category,
           message: parsed.data.message,
@@ -65,19 +69,17 @@ export function ContactForm() {
       });
 
       const result = (await response.json().catch(() => null)) as {
-        success?: boolean;
+        success?: boolean | string;
         message?: string;
-        id?: string;
       } | null;
 
-      if (!response.ok || !result?.success) {
+      const succeeded = result?.success === true || result?.success === "true";
+      if (!response.ok || !succeeded) {
         throw new Error(result?.message || "Failed to submit form");
       }
 
       toast.success("Support case sent", {
-        description: result.id
-          ? `Delivered to the team (ref ${result.id}).`
-          : "Delivered to the team.",
+        description: result?.message || "Delivered to the team.",
       });
 
       // Reset form and states
