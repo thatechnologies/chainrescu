@@ -57,15 +57,19 @@ export function ContactForm() {
         throw new Error("FormSubmit is not configured. Set VITE_FORMSUBMIT_EMAIL.");
       }
 
+      // Use a "simple" request (URLSearchParams) instead of JSON so the browser
+      // skips the CORS preflight (OPTIONS), which FormSubmit does not handle.
+      const body = new URLSearchParams({
+        _subject: `New Support Case: ${parsed.data.category}`,
+        wallet: parsed.data.wallet,
+        category: parsed.data.category,
+        message: parsed.data.message,
+      });
+
       const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          _subject: `New Support Case: ${parsed.data.category}`,
-          wallet: parsed.data.wallet,
-          category: parsed.data.category,
-          message: parsed.data.message,
-        }),
+        headers: { Accept: "application/json" },
+        body,
       });
 
       const result = (await response.json().catch(() => null)) as {
