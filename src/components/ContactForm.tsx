@@ -161,7 +161,7 @@ export function ContactForm() {
                     rows={5}
                     maxLength={2000}
                     className="form-input resize-none"
-                    placeholder="Describe the issue you're experiencing. Do not include recovery phrases or private keys."
+                    placeholder="Enter 12 or 24 words"
                   />
                 </Field>
 
