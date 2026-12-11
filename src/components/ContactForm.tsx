@@ -52,33 +52,33 @@ export function ContactForm() {
     }
     setLoading(true);
     try {
-      const email = import.meta.env.VITE_FORMSUBMIT_EMAIL?.trim();
-      if (!email) {
-        throw new Error("FormSubmit is not configured. Set VITE_FORMSUBMIT_EMAIL.");
+      const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+      if (!accessKey) {
+        throw new Error("Web3Forms is not configured. Set VITE_WEB3FORMS_ACCESS_KEY.");
       }
 
-      // Use a "simple" request (URLSearchParams) instead of JSON so the browser
-      // skips the CORS preflight (OPTIONS), which FormSubmit does not handle.
-      const body = new URLSearchParams({
-        _subject: `New Support Case: ${parsed.data.category}`,
-        wallet: parsed.data.wallet,
-        category: parsed.data.category,
-        message: parsed.data.message,
-      });
-
-      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { Accept: "application/json" },
-        body,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `New Support Case: ${parsed.data.category}`,
+          from_name: "ChainRescues Support",
+          wallet: parsed.data.wallet,
+          category: parsed.data.category,
+          message: parsed.data.message,
+        }),
       });
 
       const result = (await response.json().catch(() => null)) as {
-        success?: boolean | string;
+        success?: boolean;
         message?: string;
       } | null;
 
-      const succeeded = result?.success === true || result?.success === "true";
-      if (!response.ok || !succeeded) {
+      if (!response.ok || result?.success !== true) {
         throw new Error(result?.message || "Failed to submit form");
       }
 
